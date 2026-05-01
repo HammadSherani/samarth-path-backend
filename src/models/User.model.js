@@ -1,0 +1,48 @@
+// models/User.model.js
+import mongoose from 'mongoose';
+
+const userSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  email: { type: String, unique: true, sparse: true },
+  phone: { type: String, required: true, unique: true, length: 15 },
+  password: { type: String, select: false },
+  role: {
+    type: String,
+    enum: ['user', 'admin'],
+    required: true
+  },
+  status: {
+    type: String,
+    enum: ["pending", "approved", "blocked", "suspended"],
+    default: "pending"
+  },
+
+  isEmailVerified: { type: Boolean, default: false },
+  isPhoneVerified: { type: Boolean, default: false },
+  phoneOTP: { type: String },
+  otpExpiry: { type: Date },
+  otpAttempts: { type: Number, default: 0 },
+
+  resetOTP: String,         
+  resetOtpExpiry: Date,
+  resetOtpAttempts: { type: Number, default: 0 },
+  resetPasswordVerified: { type: Boolean, default: false },
+  lastOTPSent: { type: Date },
+  profileLastUpdated: { type: Date },
+
+  // Subscription reference
+  isSubscribed: { type: Boolean, default: false },
+  subscriptionID: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Subscription'
+  },
+
+}, {
+  timestamps: true,
+  toJSON: { virtuals: true }
+});
+
+
+
+const User = mongoose.models.User || mongoose.model('User', userSchema);
+export default User;
