@@ -8,6 +8,7 @@ import { ApiResponse } from '../../utils/apiResponse.js';
 import moment from 'moment-timezone';
 import QuizAttempt from '../../models/QuizAttempt.model.js';
 import mongoose from 'mongoose';
+import Bookmark from '../../models/Bookmark.model.js';
 
 // Helper function to check if content is unlocked based on current time
 
@@ -32,7 +33,8 @@ export async function getContent(req, res) {
   const enrichedContent = await Promise.all(
     contentList.map(async (content) => {
       const userLike = await Like.findOne({ userId, contentId: content._id });
-      const isArchived = await Archive.findOne({ userId, contentId: content._id });
+      // const isArchived = await Archive.findOne({ userId, contentId: content._id });
+      const isBookmarked = await Bookmark.findOne({ userId, contentId: content._id });
 
       const itemMoment = moment(content.date).tz("Asia/Karachi");
       let isUnlocked = false;
@@ -59,7 +61,8 @@ export async function getContent(req, res) {
         unlocksAt: content.unlocksAt,
         isUnlocked,
         isLiked: !!userLike,
-        isArchived: !!isArchived,
+        // isArchived: !!isArchived,
+        isBookmarked: !!isBookmarked,
         likesCount: content.likesCount || 0,
         commentsCount: content.commentsCount || 0,
         priority,
